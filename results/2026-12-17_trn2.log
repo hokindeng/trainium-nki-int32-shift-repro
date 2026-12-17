@@ -1,0 +1,25 @@
+==============================================================================
+int32 right_shift: device vs nki.simulate vs compiled-program simulation
+versions: {"python": "3.12.3", "numpy": "2.5.5", "nki": "0.8.0+44686950052.g5b291982", "neuronx-cc": "2.29.16866.0+afdc7c06", "nrtpy": "2.36.8+bc66b3e0", "libnrt": "libnrt.so.2.36.8.0"}
+==============================================================================
+65536 elements, p in [-1e5, 1e5), shift in [0, 8)
+first two: [-8, 8] >> [1, 1]
+
+device: first two = [2147483644, 4]
+   matches arithmetic (sign kept, C/NumPy >>)  :  56.31 %
+   matches logical (zero fill)                 : 100.00 %
+
+nki.simulate: first two = [-4, 4]
+   matches arithmetic (sign kept, C/NumPy >>)  : 100.00 %
+   matches logical (zero fill)                 :  56.31 %
+
+compiled-program simulation: first two = [2147483644, 4]
+   matches arithmetic (sign kept, C/NumPy >>)  :  56.31 %
+   matches logical (zero fill)                 : 100.00 %
+
+device != nki.simulate on 28630 of 65536 elements (all of them negative inputs)
+
+VERDICT: REPRODUCED -- device and nki.simulate disagree on 28630/65536 int32 right shifts
+2026-Dec-17 07:35:45.723929     8:8     ERROR   ENC:ncclFiniPlugin                          NCCL init error: Error opening libnccom.so, cannot use collective operations! Please set LD_LIBRARY_PATH to library location. Error: libnccom.so: cannot open shared object file: No such file or directory
+Please make sure to install correct version of aws-neuronx-collectives; for detailed installation instructions visit Neuron documentation
+
